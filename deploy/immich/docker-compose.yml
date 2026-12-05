@@ -1,0 +1,63 @@
+# Isolated Self-Hosted Immich Template (strictly bound to 127.0.0.1:2283)
+# Access over SSH tunnel: ssh -L 2283:127.0.0.1:2283 your-host
+# Copy .env.example to .env and set a strong random DB_PASSWORD before starting.
+
+name: personal-immich
+
+services:
+  immich-server:
+    container_name: personal-immich-server
+    image: ghcr.io/immich-app/immich-server:${IMMICH_VERSION:-release}
+    volumes:
+      - ${UPLOAD_LOCATION:-./library}:/data
+      - /etc/localtime:/etc/localtime:ro
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:2283:2283"
+    depends_on:
+      - redis
+      - database
+    restart: unless-stopped
+    healthcheck:
+      disable: false
+
+  immich-machine-learning:
+    container_name: personal-immich-ml
+    # Switch tag to `${IMMICH_VERSION:-release}-cuda` and add deploy.resources.reservations.devices
+    # to enable NVIDIA GPU acceleration for facial recognition and CLIP search.
+    image: ghcr.io/immich-app/immich-machine-learning:${IMMICH_VERSION:-release}
+    volumes:
+      - model-cache:/cache
+    env_file:
+      - .env
+    environment:
+      MACHINE_LEARNING_MODEL_REVISION: v2
+    restart: unless-stopped
+    healthcheck:
+      disable: false
+
+  redis:
+    container_name: personal-immich-redis
+    image: docker.io/valkey/valkey:9@sha256:418652cfb58ef879d4978c35553735d7147016032d5aefaa14c828e611eb9dfd
+    healthcheck:
+      test: redis-cli ping | grep -q PONG || exit 1
+    restart: unless-stopped
+
+  database:
+    container_name: personal-immich-postgres
+    image: ghcr.io/immich-app/postgres:14-vectorchord0.4.3-pgvectors0.2.0@sha256:bcf63357191b76a916ae5eb93464d65c07511da41e3bf7a8416db519b40b1c23
+    environment:
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_DB: ${DB_DATABASE_NAME:-immich}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+    volumes:
+      - ${DB_DATA_LOCATION:-./postgres}:/var/lib/postgresql/data
+    shm_size: 128mb
+    restart: unless-stopped
+    healthcheck:
+      disable: false
+
+volumes:
+  model-cache:
