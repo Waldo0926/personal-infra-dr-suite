@@ -1,0 +1,14 @@
+# TODO / 待办清单
+
+## 已完成
+- [x] 确立拉取式 3-2-1 异地备份架构（`scripts/backup_pull.sh`）
+- [x] 实现 gzip 压缩包与 SQLite 完整性自动化校验器（`scripts/verify_backup_integrity.py`）及单元测试
+- [x] 实现 GitHub 全账号裸仓库定时冷备镜像脚本（`scripts/mirror_github_repos.py`）
+- [x] 沉淀纯回环 Uptime Kuma（SQLite）编排与声明式监控清单模板（`deploy/kuma/`）
+- [x] 沉淀独立隔离的 Immich 私有相册编排模板（`deploy/immich/`）
+- [x] 编写 RPO/RTO 与灾备恢复演练手册（`docs/BACKUP_AND_RECOVERY.zh-CN.md`）
+
+## 接下来
+- [ ] 增加 Uptime Kuma 声明式监控批量同步工具
+- [ ] 增加 `age` / `restic` 加密归档扩展（支持推送第三份异地对象存储副本）
+- [ ] 增加季度临时容器自动化 PostgreSQL 恢复演练脚本

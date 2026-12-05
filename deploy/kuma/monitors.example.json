@@ -1,0 +1,25 @@
+{
+  "monitors": [
+    {
+      "name": "Primary Web App",
+      "type": "http",
+      "url": "https://app.example.com/",
+      "interval_seconds": 60,
+      "expected_status": "200-399"
+    },
+    {
+      "name": "Bot Health Endpoint",
+      "type": "http",
+      "url": "https://bot.example.com/health",
+      "interval_seconds": 60,
+      "expected_status": "200"
+    },
+    {
+      "name": "Docs Portal",
+      "type": "http",
+      "url": "https://docs.example.com/",
+      "interval_seconds": 120,
+      "expected_status": "200-399"
+    }
+  ]
+}
