@@ -25,7 +25,7 @@
    - 自动枚举指定账号全部公开仓库（配置只读 PAT 后含私有仓库），定时执行裸仓库 `git clone --mirror` / `git remote update --prune` 增量同步。
 4. **纯回环隔离监控与私有媒体云编排（`deploy/`）**：
    - SQLite 轻量版 Uptime Kuma Compose 与声明式监控清单模板（`deploy/kuma/monitors.example.json`）；
-   - 独立隔离的 Immich 私有相册编排模板（`deploy/immich/docker-compose.example.yml`）。
+   - 独立隔离的 Immich 私有相册编排模板（`deploy/immich/docker-compose.yml`）。
 
 ---
 
@@ -53,9 +53,9 @@ python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --d
 | 系统架构 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md) |
 | 备份与恢复演练手册 | [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md) | [docs/BACKUP_AND_RECOVERY.zh-CN.md](docs/BACKUP_AND_RECOVERY.zh-CN.md) |
 | 开发进度与待办 | [TODO.md](TODO.md) | [TODO.zh-CN.md](TODO.zh-CN.md) |
-| 安全规范 | [SECURITY.md](SECURITY.md) | — |
-| AI 协作规范 | [AGENTS.md](AGENTS.md) | — |
+| 安全规范 | [SECURITY.md](SECURITY.md) | 无 |
+| AI 协作规范 | [AGENTS.md](AGENTS.md) | 无 |
 
 ## 开源许可
 
-MIT — 详见 [LICENSE](LICENSE)。
+MIT，详见 [LICENSE](LICENSE)。
