@@ -1,61 +1,63 @@
-# personal-infra-dr-suite（跨机房 3-2-1 异地灾备、监控与数字资产冷备套件）
+# personal-infra-dr-suite
 
 [![CI](https://github.com/Waldo0926/personal-infra-dr-suite/actions/workflows/ci.yml/badge.svg)](https://github.com/Waldo0926/personal-infra-dr-suite/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![DR](https://img.shields.io/badge/Strategy-3--2--1_Offsite_DR-16a34a)
-![Monitoring](https://img.shields.io/badge/Monitoring-Uptime_Kuma_SQLite-0ea5e9)
 ![License](https://img.shields.io/badge/License-MIT-0ea5e9)
 
 [English](README.md) · **简体中文**
 
-一套轻量、可验证的**跨机房 3-2-1 异地灾备、监控即代码（Uptime Kuma）、GitHub 全仓库定时镜像冷备与私有相册（Immich）编排套件**，面向横跨公网云 VPS 与本地大容量 Linux 工作站的个人生产基础设施。
+一套用于把个人云VPS上的数据库备份拉回本地Linux工作站、做文件完整性校验与恢复演练、定时镜像GitHub仓库的脱敏运维脚本和纯回环Docker Compose模板集。
 
-> **脱敏说明**：本仓库中的所有主机名、IP（`198.51.100.10`）、路径与监控域名（`example.com`）均为脱敏占位符。
+> **脱敏说明**：仓库中所有主机名、IP（`198.51.100.10`）、路径与样例域名（`example.com`）均为占位符。
 
----
+## 背景
 
-## 核心能力
+以前PostgreSQL备份和问答机器人的SQLite库都只存在同一台云VPS磁盘里，一旦VPS磁盘出问题就会一起丢。这里整理了我实际用来做异地拉取、校验、恢复演练和GitHub冷备的脚本，以及仅监听`127.0.0.1`的Uptime Kuma和Immich配置模板。
 
-1. **跨机房 3-2-1 自动异地拉取备份（`scripts/backup_pull.sh`）**：
-   - 自动拉取压缩后的 PostgreSQL 备份（`*.sql.gz`），并通过 **SQLite 在线备份 API（`sqlite3.Connection.backup()`）** 安全快照 WAL 模式数据库，绝不直接拷贝写到一半的数据库文件；
-   - 支持断点续传与 14 份滚动保留策略。
-2. **备份完整性自动化巡检（`scripts/verify_backup_integrity.py`）**：
-   - 对每份 `.sql.gz` 做 gzip CRC 全量解压校验，对每份 `.sqlite` 执行 `PRAGMA integrity_check`，把“以为自己有备份”升级为“经校验可恢复的真灾备”。
-3. **GitHub 全账号仓库自动冷备镜像（`scripts/mirror_github_repos.py`）**：
-   - 自动枚举指定账号全部公开仓库（配置只读 PAT 后含私有仓库），定时执行裸仓库 `git clone --mirror` / `git remote update --prune` 增量同步。
-4. **纯回环隔离监控与私有媒体云编排（`deploy/`）**：
-   - SQLite 轻量版 Uptime Kuma Compose 与声明式监控清单模板（`deploy/kuma/monitors.example.json`）；
-   - 独立隔离的 Immich 私有相册编排模板（`deploy/immich/docker-compose.yml`）。
+## 仓库内容
 
----
+1. **拉取式异地备份脚本（`scripts/backup_pull.sh`）**：
+   - 由本地工作站主动连VPS拉取（VPS端不存连回工作站的凭据），用`rsync --partial`同步最新的`*.sql.gz`数据库备份，并对WAL模式SQLite调用`sqlite3.Connection.backup()`生成在线快照后再拷贝，避免拷出写到一半的残缺库。
+   - 默认每类保留最近14份。
+2. **备份文件完整性校验脚本（`scripts/verify_backup_integrity.py`）**：
+   - 对每个`.sql.gz`做完整gzip解压校验CRC并拒绝空文件，对每个`.sqlite`/`.db`执行`PRAGMA integrity_check`；只要有文件失败或备份目录为空即返回非零退出码。
+3. **临时Docker PostgreSQL恢复演练脚本（`scripts/restore_drill_postgres.sh`）**：
+   - 临时起一个`postgres:17-alpine`容器，用`ON_ERROR_STOP=1`导入指定`.sql.gz`备份，统计恢复后的表数量与耗时，退出时自动删除容器。
+4. **GitHub仓库裸镜像脚本（`scripts/mirror_github_repos.py`）**：
+   - 通过GitHub API分页拉取账号下仓库列表并执行`git clone --mirror`/`git remote update --prune`。配置`GITHUB_TOKEN`时通过临时`GIT_ASKPASS`脚本传令牌，避免令牌写入URL、`.git/config`或命令行参数。
+5. **纯回环Compose模板（`deploy/`）**：
+   - `deploy/kuma/docker-compose.yml`与`deploy/kuma/monitors.example.json`：SQLite版Uptime Kuma，仅监听`127.0.0.1:3011`。
+   - `deploy/immich/docker-compose.yml`：独立Immich相册模板，仅监听`127.0.0.1:2283`。
+
+实际跑通时，首次全量拉取校验过一份113MB的PostgreSQL压缩备份（解压约608MB）和3份SQLite快照，并将37个公开GitHub仓库裸镜像为84MB本地归档。
 
 ## 快速开始
 
 ```bash
-# 1. 运行自动化单元测试（验证正常与损坏备份文件的完整性拦截）
+# 1. 运行Python与Shell单元测试
 python3 -m unittest discover -s tests -v
 
-# 2. 对本地备份目录执行完整性巡检
+# 2. 校验本地备份目录完整性
 python3 scripts/verify_backup_integrity.py --dir ./backups
 
-# 3. 演练枚举指定 GitHub 账号全部公开仓库镜像列表
+# 3. 用临时Docker容器演练导入PostgreSQL备份
+bash scripts/restore_drill_postgres.sh ./backups/postgres/latest.sql.gz
+
+# 4. 演练列出GitHub仓库镜像清单
 python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --dry-run
 ```
 
----
-
-## 文档导航
+## 文档索引
 
 | 文档 | 英文 | 中文 |
-|---|---|---|
-| 项目概览 | [README.md](README.md) | [README.zh-CN.md](README.zh-CN.md) |
-| 需求范围与边界 | [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) | [docs/PROJECT_SCOPE.zh-CN.md](docs/PROJECT_SCOPE.zh-CN.md) |
+| --- | --- | --- |
+| 概览 | [README.md](README.md) | [README.zh-CN.md](README.zh-CN.md) |
+| 范围与边界 | [docs/PROJECT_SCOPE.md](docs/PROJECT_SCOPE.md) | [docs/PROJECT_SCOPE.zh-CN.md](docs/PROJECT_SCOPE.zh-CN.md) |
 | 系统架构 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md) |
-| 备份与恢复演练手册 | [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md) | [docs/BACKUP_AND_RECOVERY.zh-CN.md](docs/BACKUP_AND_RECOVERY.zh-CN.md) |
-| 开发进度与待办 | [TODO.md](TODO.md) | [TODO.zh-CN.md](TODO.zh-CN.md) |
-| 安全规范 | [SECURITY.md](SECURITY.md) | 无 |
-| AI 协作规范 | [AGENTS.md](AGENTS.md) | 无 |
+| 备份与恢复记录 | [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md) | [docs/BACKUP_AND_RECOVERY.zh-CN.md](docs/BACKUP_AND_RECOVERY.zh-CN.md) |
+| 进度与待办 | [TODO.md](TODO.md) | [TODO.zh-CN.md](TODO.zh-CN.md) |
+| 安全说明 | [SECURITY.md](SECURITY.md) | 无 |
 
-## 开源许可
+## 许可协议
 
-MIT，详见 [LICENSE](LICENSE)。
+MIT，见[LICENSE](LICENSE)。

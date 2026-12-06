@@ -11,4 +11,4 @@
 ## Next
 - [ ] Add automated Uptime Kuma IaC importer CLI reading `monitors.example.json`
 - [ ] Add encrypted restic / age archive export option for cloud object storage (3rd copy)
-- [ ] Run quarterly automated PostgreSQL restore drill in an ephemeral Docker container
+- [x] Add ephemeral Docker PostgreSQL restore drill script (`scripts/restore_drill_postgres.sh`)

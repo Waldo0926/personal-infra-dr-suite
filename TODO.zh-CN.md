@@ -11,4 +11,4 @@
 ## 接下来
 - [ ] 增加 Uptime Kuma 声明式监控批量同步工具
 - [ ] 增加 `age` / `restic` 加密归档扩展（支持推送第三份异地对象存储副本）
-- [ ] 增加季度临时容器自动化 PostgreSQL 恢复演练脚本
+- [x] 增加临时容器PostgreSQL恢复演练脚本（`scripts/restore_drill_postgres.sh`）
