@@ -17,4 +17,4 @@ flowchart LR
 ```
 
 ### Why Pull Beats Push for Off-Site DR
-If an internet-facing VPS pushes backups to your home/office workstation, compromising the VPS exposes SSH write credentials to your off-site backup vault (enabling ransomware deletion of backups). With a **pull-based architecture**, the public VPS holds zero credentials to the backup vault — even total VPS compromise cannot alter or erase historical snapshots.
+If an internet-facing VPS pushes backups to your home/office workstation, compromising the VPS exposes SSH write credentials to your off-site backup vault (enabling ransomware deletion of backups). With a **pull-based architecture**, the public VPS holds zero credentials to the backup vault, so even total VPS compromise cannot alter or erase historical snapshots.

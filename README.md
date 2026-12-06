@@ -20,12 +20,12 @@ A lightweight, self-hosted **cross-region 3-2-1 disaster recovery, observability
    - Pulls compressed PostgreSQL dumps (`*.sql.gz`) and performs **online SQLite backup API snapshots** (`sqlite3.Connection.backup()`) so WAL-mode databases are never copied mid-transaction.
    - Enforces rolling 14-copy retention with `rsync --partial`.
 2. **Automated Backup Integrity Verification (`scripts/verify_backup_integrity.py`)**:
-   - Verifies gzip CRC integrity on `.sql.gz` archives and executes `PRAGMA integrity_check` on every `.sqlite` backup — turning "I think I have backups" into verifiable recovery readiness.
+   - Verifies gzip CRC integrity on `.sql.gz` archives and executes `PRAGMA integrity_check` on every `.sqlite` backup, turning "I think I have backups" into verifiable recovery readiness.
 3. **GitHub Full-Account Mirroring (`scripts/mirror_github_repos.py`)**:
    - Discovers every public (and optionally private via read-only PAT) repository for a GitHub user and maintains bare `git clone --mirror` / `git remote update --prune` archives locally.
 4. **Loopback-Isolated Observability & Private Media Templates (`deploy/`)**:
    - SQLite-backed Uptime Kuma Docker Compose + declarative monitor catalog (`deploy/kuma/monitors.example.json`).
-   - Isolated Immich private photo cloud Compose template (`deploy/immich/docker-compose.example.yml`).
+   - Isolated Immich private photo cloud Compose template (`deploy/immich/docker-compose.yml`).
 
 ---
 
@@ -53,9 +53,9 @@ python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --d
 | Architecture | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | [docs/ARCHITECTURE.zh-CN.md](docs/ARCHITECTURE.zh-CN.md) |
 | Backup & Recovery Runbook | [docs/BACKUP_AND_RECOVERY.md](docs/BACKUP_AND_RECOVERY.md) | [docs/BACKUP_AND_RECOVERY.zh-CN.md](docs/BACKUP_AND_RECOVERY.zh-CN.md) |
 | Roadmap & Progress | [TODO.md](TODO.md) | [TODO.zh-CN.md](TODO.zh-CN.md) |
-| Security Policy | [SECURITY.md](SECURITY.md) | — |
-| AI Agent Rules | [AGENTS.md](AGENTS.md) | — |
+| Security Policy | [SECURITY.md](SECURITY.md) | N/A |
+| AI Agent Rules | [AGENTS.md](AGENTS.md) | N/A |
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE).
