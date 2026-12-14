@@ -25,7 +25,9 @@ Previously, PostgreSQL dumps and SQLite bot databases only sat on the same cloud
    - Starts a temporary `postgres:17-alpine` Docker container, imports a `.sql.gz` dump with `ON_ERROR_STOP=1`, counts restored tables, and cleans up the container on exit.
 4. **GitHub repository mirror (`scripts/mirror_github_repos.py`)**:
    - Lists repositories for a GitHub user via the GitHub API and runs `git clone --mirror` / `git remote update --prune`. Uses a temporary `GIT_ASKPASS` helper when `GITHUB_TOKEN` is set so tokens stay out of URLs, `.git/config`, and process arguments.
-5. **Loopback Compose templates (`deploy/`)**:
+5. **Stateful infrastructure auditor (`scripts/fleet_audit.py`)**:
+   - Checks local disk, memory, HTTP endpoints (`example.com`), Docker containers, cron-safe systemd user units (injecting `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`), and optional SSH targets (`198.51.100.10`), persisting `state.json` + `events.jsonl` and dispatching notifications only on state transitions (`OK -> FAIL` or `FAIL -> OK`).
+6. **Loopback Compose templates (`deploy/`)**:
    - `deploy/kuma/docker-compose.yml` + `deploy/kuma/monitors.example.json`: SQLite-backed Uptime Kuma template bound to `127.0.0.1:3011`.
    - `deploy/immich/docker-compose.yml`: Isolated Immich Compose template bound to `127.0.0.1:2283`.
 
@@ -45,6 +47,9 @@ bash scripts/restore_drill_postgres.sh ./backups/postgres/latest.sql.gz
 
 # 4. Dry-run GitHub repository mirroring
 python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --dry-run
+
+# 5. Dry-run stateful infrastructure audit
+python3 scripts/fleet_audit.py --state-dir ./fleet-ops --dry-run
 ```
 
 ## Documentation
