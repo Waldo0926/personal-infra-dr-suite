@@ -25,7 +25,9 @@
    - 临时起一个`postgres:17-alpine`容器，用`ON_ERROR_STOP=1`导入指定`.sql.gz`备份，统计恢复后的表数量与耗时，退出时自动删除容器。
 4. **GitHub仓库裸镜像脚本（`scripts/mirror_github_repos.py`）**：
    - 通过GitHub API分页拉取账号下仓库列表并执行`git clone --mirror`/`git remote update --prune`。配置`GITHUB_TOKEN`时通过临时`GIT_ASKPASS`脚本传令牌，避免令牌写入URL、`.git/config`或命令行参数。
-5. **纯回环Compose模板（`deploy/`）**：
+5. **有状态基础设施巡检脚本（`scripts/fleet_audit.py`）**：
+   - 支持本地磁盘、内存、HTTP探活（`example.com`）、Docker容器状态、cron安全的用户级systemd单元（自动注入`XDG_RUNTIME_DIR`与`DBUS_SESSION_BUS_ADDRESS`）及可选SSH远端巡检（`198.51.100.10`），仅在状态变化（`OK -> FAIL`或`FAIL -> OK`）时触发通知并持久化`state.json`与`events.jsonl`。
+6. **纯回环Compose模板（`deploy/`）**：
    - `deploy/kuma/docker-compose.yml`与`deploy/kuma/monitors.example.json`：SQLite版Uptime Kuma，仅监听`127.0.0.1:3011`。
    - `deploy/immich/docker-compose.yml`：独立Immich相册模板，仅监听`127.0.0.1:2283`。
 
@@ -45,6 +47,9 @@ bash scripts/restore_drill_postgres.sh ./backups/postgres/latest.sql.gz
 
 # 4. 演练列出GitHub仓库镜像清单
 python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --dry-run
+
+# 5. 演练有状态节点巡检
+python3 scripts/fleet_audit.py --state-dir ./fleet-ops --dry-run
 ```
 
 ## 文档索引

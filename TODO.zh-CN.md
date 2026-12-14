@@ -12,3 +12,4 @@
 - [ ] 增加 Uptime Kuma 声明式监控批量同步工具
 - [ ] 增加 `age` / `restic` 加密归档扩展（支持推送第三份异地对象存储副本）
 - [x] 增加临时容器PostgreSQL恢复演练脚本（`scripts/restore_drill_postgres.sh`）
+- [x] 增加带D-Bus环境变量注入的有状态多节点巡检脚本（`scripts/fleet_audit.py`）
