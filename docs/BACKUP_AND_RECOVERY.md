@@ -28,3 +28,12 @@ gunzip -c /opt/personal-dr/backups/postgres/app-YYYYMMDD.sql.gz | psql "$TARGET_
 sqlite3 /opt/personal-dr/backups/sqlite/kb-live.sqlite "PRAGMA integrity_check;"
 cp /opt/personal-dr/backups/sqlite/kb-live.sqlite /opt/app/data/kb.sqlite
 ```
+
+## 4. Encrypted 3rd Copy (Cloud Object Storage)
+
+Run after local verification to push an encrypted copy (`age` or `restic`):
+
+```bash
+ENCRYPT_BACKEND=age AGE_RECIPIENTS_FILE=/etc/personal-dr/age-recipients.txt CLOUD_TARGET=remote:personal-dr \
+  bash scripts/export_encrypted_offsite.sh
+```
