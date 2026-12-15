@@ -27,7 +27,11 @@
    - 通过GitHub API分页拉取账号下仓库列表并执行`git clone --mirror`/`git remote update --prune`。配置`GITHUB_TOKEN`时通过临时`GIT_ASKPASS`脚本传令牌，避免令牌写入URL、`.git/config`或命令行参数。
 5. **有状态基础设施巡检脚本（`scripts/fleet_audit.py`）**：
    - 支持本地磁盘、内存、HTTP探活（`example.com`）、Docker容器状态、cron安全的用户级systemd单元（自动注入`XDG_RUNTIME_DIR`与`DBUS_SESSION_BUS_ADDRESS`）及可选SSH远端巡检（`198.51.100.10`），仅在状态变化（`OK -> FAIL`或`FAIL -> OK`）时触发通知并持久化`state.json`与`events.jsonl`。
-6. **纯回环Compose模板（`deploy/`）**：
+6. **声明式Uptime Kuma监控同步脚本（`scripts/kuma_import.py`）**：
+   - 校验`deploy/kuma/monitors.example.json`，支持导出Kuma兼容JSON备份（`--export-backup`），并以幂等方式向Uptime Kuma SQLite `monitor`表同步新增、更新或清理规则（`--sqlite-db`、`--dry-run`、`--prune`）。
+7. **加密异地第3副本导出脚本（`scripts/export_encrypted_offsite.sh`）**：
+   - 支持`age`（生成`.tar.gz.age`归档与`.sha256`清单）和`restic`（读取`RESTIC_PASSWORD_FILE`执行快照、清理与5%读校验）两种后端，可选经`rclone`或`aws s3`推送至云端对象存储，提供`--dry-run`安全预览。
+8. **纯回环Compose模板（`deploy/`）**：
    - `deploy/kuma/docker-compose.yml`与`deploy/kuma/monitors.example.json`：SQLite版Uptime Kuma，仅监听`127.0.0.1:3011`。
    - `deploy/immich/docker-compose.yml`：独立Immich相册模板，仅监听`127.0.0.1:2283`。
 
@@ -50,6 +54,12 @@ python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --d
 
 # 5. 演练有状态节点巡检
 python3 scripts/fleet_audit.py --state-dir ./fleet-ops --dry-run
+
+# 6. 校验并导出声明式Uptime Kuma监控清单
+python3 scripts/kuma_import.py --config deploy/kuma/monitors.example.json --export-backup ./kuma-backup.json --format text
+
+# 7. 演练加密第3副本异地归档
+ENCRYPT_BACKEND=age AGE_RECIPIENT=age1exampleplaceholder BACKUP_ROOT=./backups bash scripts/export_encrypted_offsite.sh --dry-run
 ```
 
 ## 文档索引

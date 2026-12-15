@@ -27,7 +27,11 @@ Previously, PostgreSQL dumps and SQLite bot databases only sat on the same cloud
    - Lists repositories for a GitHub user via the GitHub API and runs `git clone --mirror` / `git remote update --prune`. Uses a temporary `GIT_ASKPASS` helper when `GITHUB_TOKEN` is set so tokens stay out of URLs, `.git/config`, and process arguments.
 5. **Stateful infrastructure auditor (`scripts/fleet_audit.py`)**:
    - Checks local disk, memory, HTTP endpoints (`example.com`), Docker containers, cron-safe systemd user units (injecting `XDG_RUNTIME_DIR` and `DBUS_SESSION_BUS_ADDRESS`), and optional SSH targets (`198.51.100.10`), persisting `state.json` + `events.jsonl` and dispatching notifications only on state transitions (`OK -> FAIL` or `FAIL -> OK`).
-6. **Loopback Compose templates (`deploy/`)**:
+6. **Declarative Uptime Kuma importer (`scripts/kuma_import.py`)**:
+   - Validates `deploy/kuma/monitors.example.json`, exports Uptime Kuma JSON backup files (`--export-backup`), and idempotently reconciles `monitor` rows in Uptime Kuma SQLite (`--sqlite-db`, supporting `--dry-run` and `--prune`).
+7. **Encrypted 3rd-copy off-site archive export (`scripts/export_encrypted_offsite.sh`)**:
+   - Creates `age`-encrypted `.tar.gz.age` bundles (with `.sha256` manifest) or `restic` snapshots (`RESTIC_PASSWORD_FILE`, `--dry-run`, `restic check --read-data-subset=5%`) for cloud object storage (`rclone` / `aws` / S3).
+8. **Loopback Compose templates (`deploy/`)**:
    - `deploy/kuma/docker-compose.yml` + `deploy/kuma/monitors.example.json`: SQLite-backed Uptime Kuma template bound to `127.0.0.1:3011`.
    - `deploy/immich/docker-compose.yml`: Isolated Immich Compose template bound to `127.0.0.1:2283`.
 
@@ -50,6 +54,12 @@ python3 scripts/mirror_github_repos.py --user Waldo0926 --dest ./git-mirrors --d
 
 # 5. Dry-run stateful infrastructure audit
 python3 scripts/fleet_audit.py --state-dir ./fleet-ops --dry-run
+
+# 6. Validate and export declarative Uptime Kuma monitors
+python3 scripts/kuma_import.py --config deploy/kuma/monitors.example.json --export-backup ./kuma-backup.json --format text
+
+# 7. Dry-run encrypted 3rd-copy off-site export
+ENCRYPT_BACKEND=age AGE_RECIPIENT=age1exampleplaceholder BACKUP_ROOT=./backups bash scripts/export_encrypted_offsite.sh --dry-run
 ```
 
 ## Documentation
