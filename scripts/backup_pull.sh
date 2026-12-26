@@ -25,11 +25,16 @@ prune_old_files() {
   local dir="$1"
   local pattern="$2"
   local keep="$3"
+  local exclude="${4:-}"
   local -a files=()
   local f
 
   while IFS= read -r f; do
-    [[ -n "$f" ]] && files+=("$f")
+    [[ -n "$f" ]] || continue
+    if [[ -n "$exclude" && "$(basename "$f")" == "$exclude" ]]; then
+      continue
+    fi
+    files+=("$f")
   done < <({ ls -1t "$dir"/$pattern 2>/dev/null || true; })
 
   if (( ${#files[@]} > keep )); then
@@ -58,7 +63,7 @@ while IFS= read -r f; do
     rsync -az --partial "${VPS_SSH_ALIAS}:${f}" "${SQLITE_DIR}/${bn}"
   fi
 done <<< "$LATEST_SQLITES"
-prune_old_files "$SQLITE_DIR" "kb-*.sqlite" "$KEEP_COPIES"
+prune_old_files "$SQLITE_DIR" "*.sqlite" "$KEEP_COPIES" "kb-live.sqlite"
 
 REMOTE_SNAPSHOT=$(ssh -o ConnectTimeout=15 "$VPS_SSH_ALIAS" "mktemp /tmp/kb-online-snapshot.XXXXXX.sqlite")
 ssh -o ConnectTimeout=15 "$VPS_SSH_ALIAS" python3 - "$REMOTE_SQLITE_PATH" "$REMOTE_SNAPSHOT" <<'PY'
